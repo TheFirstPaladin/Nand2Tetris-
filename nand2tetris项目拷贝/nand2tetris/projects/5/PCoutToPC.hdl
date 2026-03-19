@@ -1,0 +1,20 @@
+CHIP PCoutToPC {
+    IN PCout[16];
+	OUT pc[15];
+	PARTS:
+    And(a=PCout[0], b=true, out=pc[0]);
+	And(a=PCout[1], b=true, out=pc[1]);
+	And(a=PCout[2], b=true, out=pc[2]);
+	And(a=PCout[3], b=true, out=pc[3]);
+	And(a=PCout[4], b=true, out=pc[4]);
+	And(a=PCout[5], b=true, out=pc[5]);
+	And(a=PCout[6], b=true, out=pc[6]);
+	And(a=PCout[7], b=true, out=pc[7]);
+	And(a=PCout[8], b=true, out=pc[8]);
+	And(a=PCout[9], b=true, out=pc[9]);
+	And(a=PCout[10], b=true, out=pc[10]);
+	And(a=PCout[11], b=true, out=pc[11]);
+	And(a=PCout[12], b=true, out=pc[12]);
+	And(a=PCout[13], b=true, out=pc[13]);
+	And(a=PCout[14], b=true, out=pc[14]);
+}

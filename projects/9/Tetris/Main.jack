@@ -1,0 +1,13 @@
+/** 俄罗斯方块程序入口 */
+class Main {
+    function void main() {
+        var TetrisGame game;
+        // 创建游戏实例（10列×20行，每个格子10像素）
+        let game = TetrisGame.new(10, 20, 10);
+        // 启动游戏主循环
+        do game.run();
+        // 游戏结束后释放内存
+        do game.dispose();
+        return;
+    }
+}

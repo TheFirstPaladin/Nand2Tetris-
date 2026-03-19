@@ -1,0 +1,21 @@
+CHIP IfOutIsZero {
+    IN in[16];
+	OUT out;
+	PARTS:
+	Or(a=in[0], b=in[1], out=x1);
+	Or(a=in[2], b=in[3], out=x2);
+	Or(a=in[4], b=in[5], out=x3);
+	Or(a=in[6], b=in[7], out=x4);
+	Or(a=in[8], b=in[9], out=x5);
+	Or(a=in[10], b=in[11], out=x6);
+	Or(a=in[12], b=in[13], out=x7);
+	Or(a=in[14], b=in[15], out=x8);
+	Or(a=x1, b=x2, out=xx1);
+	Or(a=x3, b=x4, out=xx2);
+	Or(a=x5, b=x6, out=xx3);
+	Or(a=x7, b=x8, out=xx4);
+	Or(a=xx1, b=xx2, out=xxx1);
+	Or(a=xx3, b=xx4, out=xxx2);
+	Or(a=xxx1, b=xxx2, out=out1);
+	Not(in=out1, out=out);
+}

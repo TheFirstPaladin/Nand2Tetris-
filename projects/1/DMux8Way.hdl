@@ -1,0 +1,57 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/1/DMux8Way.hdl
+/**
+ * 8-way demultiplexor:
+ * [a, b, c, d, e, f, g, h] = [in, 0,  0,  0,  0,  0,  0,  0] if sel = 000
+ *                            [0, in,  0,  0,  0,  0,  0,  0] if sel = 001
+ *                            [0,  0, in,  0,  0,  0,  0,  0] if sel = 010
+ *                            [0,  0,  0, in,  0,  0,  0,  0] if sel = 011
+ *                            [0,  0,  0,  0, in,  0,  0,  0] if sel = 100
+ *                            [0,  0,  0,  0,  0, in,  0,  0] if sel = 101
+ *                            [0,  0,  0,  0,  0,  0, in,  0] if sel = 110
+ *                            [0,  0,  0,  0,  0,  0,  0, in] if sel = 111
+ */
+CHIP DMux8Way {
+    IN in, sel[3];
+    OUT a, b, c, d, e, f, g, h;
+
+    PARTS:
+    //// Replace this comment with your code.
+	Not(in=sel[0], out=notsel0);
+	Not(in=sel[1], out=notsel1);
+	Not(in=sel[2], out=notsel2);
+	//for pin a:
+	And(a=notsel0, b=notsel1, out=a1);
+	And(a=notsel2, b=in, out=a2);
+	And(a=a1, b=a2, out=a);
+	//for pin b:
+	And(a=notsel2, b=notsel1, out=b1);
+	And(a=sel[0], b=in, out=b2);
+	And(a=b1, b=b2, out=b);
+	//for pin c:
+	And(a=notsel2, b=sel[1], out=c1);
+	And(a=notsel0, b=in, out=c2);
+	And(a=c1, b=c2, out=c);
+	//for pin d:
+	And(a=notsel2, b=sel[0], out=d1);
+	And(a=sel[1], b=in, out=d2);
+	And(a=d1, b=d2, out=d);
+	//for pin e:
+	And(a=sel[2], b=notsel0, out=e1);
+	And(a=notsel1, b=in, out=e2);
+	And(a=e1, b=e2, out=e);
+	//for pin f:
+	And(a=sel[2], b=notsel1, out=f1);
+	And(a=sel[0], b=in, out=f2);
+	And(a=f1, b=f2, out=f);
+	//for pin g:
+	And(a=sel[2], b=sel[1], out=g1);
+	And(a=notsel0, b=in, out=g2);
+	And(a=g1, b=g2, out=g);
+	//for pin h:
+	And(a=sel[2], b=sel[1], out=h1);
+	And(a=sel[0], b=in, out=h2);
+	And(a=h1, b=h2, out=h);
+}

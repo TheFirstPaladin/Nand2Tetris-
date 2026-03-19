@@ -1,0 +1,43 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/b/RAM512.hdl
+/**
+ * Memory of 512 16-bit registers.
+ * If load is asserted, the value of the register selected by
+ * address is set to in; Otherwise, the value does not change.
+ * The value of the selected register is emitted by out.
+ */
+CHIP RAM512 {
+    IN in[16], load, address[9];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+	//8个Ram64罢了，层层堆叠呗，类似Ram64的写法。
+	//这种从地基出发一步步搭建计算机的整体体系结构的感觉太爽了！
+	//address的高位和低位要能学会最基础的复用,这回高3位是选中RAM64，低6位选中具体的RAM64里面的一个元素
+	//先写“写操作”的代码
+	RAM64(in=in, load=load0, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N0);
+	RAM64(in=in, load=load1, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N1);
+	RAM64(in=in, load=load2, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N2);
+	RAM64(in=in, load=load3, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N3);
+	RAM64(in=in, load=load4, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N4);
+	RAM64(in=in, load=load5, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N5);
+	RAM64(in=in, load=load6, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N6);
+	RAM64(in=in, load=load7, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], out=Ram64N7);
+	//这里，address高6位和低3位复用
+	DMux8Way(in=load, sel[0]=address[6], sel[1]=address[7], sel[2]=address[8],
+             a=load0, b=load1, c=load2, d=load3, e=load4, f=load5, g=load6, h=load7);
+    //接下来是“读操作”的代码,依然是address的高3位和di3位的代码复用	
+    Mux8Way16(a=Ram64N0, b=Ram64N1, c=Ram64N2, d=Ram64N3, e=Ram64N4, f=Ram64N5, g=Ram64N6, h=Ram64N7,
+       	      sel[0]=address[6], sel[1]=address[7], sel[2]=address[8], out=out); 
+}

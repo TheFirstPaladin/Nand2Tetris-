@@ -1,0 +1,15 @@
+class Main {
+    function void main() {
+        var int a;
+		var int sum;
+	    do Output.printString("hello world");
+		let a = 100;
+		let sum = 0;
+		while(a > 0) {
+		    let sum = sum + a;
+			let a = a - 1;
+		}
+		do Output.printInt(sum);
+		return;
+	}
+}

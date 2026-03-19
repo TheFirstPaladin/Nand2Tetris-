@@ -1,0 +1,6 @@
+CHIP CU {
+    IN a;
+	OUT b;
+	PARTS:
+	
+}

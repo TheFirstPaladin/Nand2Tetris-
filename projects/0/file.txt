@@ -1,0 +1,37 @@
+The only purpose of this file is to practice submitting files
+in the Nand to Tetris course websites in Coursera.
+
+There is no need to modify the contents of this file.
+All you have to do is submit it as is, following the 
+Project 0 guidelines in the website.
+
+
+
+
+
+
+
+
+
+
+
+
+pop local 2
+@LCL
+D = M
+@add     //创造变量add来存储这个local 2变量的地址值，并由此来进行处理
+M = D    
+M = M + 1 
+M = M + 1  
+@SP     //指针自增-1
+M = M - 1 
+@SP     //其实这行代码不用写，不过强调一下更好，这是得到此时的sp指向的内存单元的值
+M = A   
+D = M   
+@add
+A = M   //将该内存单元的值，传递给add所指向的内存单元的值，就实现了这一步。
+M = D
+
+
+
+ 

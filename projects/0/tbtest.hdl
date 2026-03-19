@@ -1,0 +1,7 @@
+CHIP tbtest {
+    IN a, b, c;
+	OUT out;
+	PARTS:
+    Nand(a=a, b=b, out=d);
+	Nand(a=c, b=d, out=out);
+}

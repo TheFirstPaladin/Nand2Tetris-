@@ -1,0 +1,9 @@
+CHIP And16To1 {
+    IN a[16], p;
+	OUT out[16];
+	PARTS:
+	And16(a=a, b[0]=p, b[1]=p, b[2]=p, b[3]=p,
+	           b[4]=p, b[5]=p, b[6]=p, b[7]=p,
+			   b[8]=p, b[9]=p, b[10]=p, b[11]=p,
+			   b[12]=p, b[13]=p, b[14]=p, b[15]=p, out=out);
+}

@@ -1,0 +1,36 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/a/RAM64.hdl
+/**
+ * Memory of sixty four 16-bit registers.
+ * If load is asserted, the value of the register selected by
+ * address is set to in; Otherwise, the value does not change.
+ * The value of the selected register is emitted by out.
+ *64个16位寄存器。
+ *
+ *
+ */
+CHIP RAM64 {
+    IN in[16], load, address[6];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+	//使用RAM8来构造RAM64,脑子里想象出电路图其实最后就明朗了，address的高位和低位要能学会最基础的复用
+	//先写“写操作”的代码
+	RAM8(in=in, load=load0, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram0);
+	RAM8(in=in, load=load1, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram1);
+	RAM8(in=in, load=load2, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram2);
+	RAM8(in=in, load=load3, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram3);
+	RAM8(in=in, load=load4, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram4);
+	RAM8(in=in, load=load5, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram5);
+	RAM8(in=in, load=load6, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram6);
+	RAM8(in=in, load=load7, address[0]=address[0], address[1]=address[1], address[2]=address[2], out=Ram7);
+	//这里，address的复用就是一个大学问，高3位和低3位的复用要好好学。
+	DMux8Way(in=load, sel[0]=address[3], sel[1]=address[4], sel[2]=address[5],
+             a=load0, b=load1, c=load2, d=load3, e=load4, f=load5, g=load6, h=load7);
+    //接下来是“读操作”的代码,依然是address的高3位和di3位的代码复用	
+    Mux8Way16(a=Ram0, b=Ram1, c=Ram2, d=Ram3, e=Ram4, f=Ram5, g=Ram6, h=Ram7,
+       	      sel[0]=address[3], sel[1]=address[4], sel[2]=address[5], out=out); 			  
+}

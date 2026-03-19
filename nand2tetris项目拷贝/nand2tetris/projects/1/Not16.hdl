@@ -1,0 +1,49 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/1/Not16.hdl
+
+/**
+ * 16-bit Not gate:
+ * for i = 0, ..., 15:
+ * out[i] = Not(in[i])
+ */
+
+CHIP Not16 {
+    IN in[16];
+    OUT out[16];
+
+    PARTS:
+    // 第0位取反
+    Not(in=in[0], out=out[0]);
+    // 第1位取反
+    Not(in=in[1], out=out[1]);
+    // 第2位取反
+    Not(in=in[2], out=out[2]);
+    // 第3位取反
+    Not(in=in[3], out=out[3]);
+    // 第4位取反
+    Not(in=in[4], out=out[4]);
+    // 第5位取反
+    Not(in=in[5], out=out[5]);
+    // 第6位取反
+    Not(in=in[6], out=out[6]);
+    // 第7位取反
+    Not(in=in[7], out=out[7]);
+    // 第8位取反
+    Not(in=in[8], out=out[8]);
+    // 第9位取反
+    Not(in=in[9], out=out[9]);
+    // 第10位取反
+    Not(in=in[10], out=out[10]);
+    // 第11位取反
+    Not(in=in[11], out=out[11]);
+    // 第12位取反
+    Not(in=in[12], out=out[12]);
+    // 第13位取反
+    Not(in=in[13], out=out[13]);
+    // 第14位取反
+    Not(in=in[14], out=out[14]);
+    // 第15位取反
+    Not(in=in[15], out=out[15]);
+}

@@ -1,0 +1,117 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/5/CPU.hdl
+/**
+ * The Hack Central Processing unit (CPU).
+ * Parses the binary code in the instruction input and executes it according to the
+ * Hack machine language specification. In the case of a C-instruction, computes the
+ * function specified by the instruction. If the instruction specifies to read a memory
+ * value, the inM input is expected to contain this value. If the instruction specifies
+ * to write a value to the memory, sets the outM output to this value, sets the addressM
+ * output to the target address, and asserts the writeM output (when writeM = 0, any
+ * value may appear in outM).
+ * If the reset input is 0, computes the address of the next instruction and sets the
+ * pc output to that value. If the reset input is 1, sets pc to 0.
+ * Note: The outM and writeM outputs are combinational: they are affected by the
+ * instruction's execution during the current cycle. The addressM and pc outputs are
+ * clocked: although they are affected by the instruction's execution, they commit to
+ * their new values only in the next cycle.
+ */
+CHIP CPU {
+
+    IN  inM[16],         // M value input  (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // Signals whether to re-start the current
+                         // program (reset==1) or continue executing
+                         // the current program (reset==0).
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M? 
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // address of next instruction
+
+    PARTS:
+	//这是ALU
+	ALU(x=Dout, y=AorM, zx=zx, nx=nx, zy=zy, ny=ny, f=f, no=no, out=Aluout, zr=zr, ng=ng);
+	
+	
+	
+	//这是两个经典寄存器A和D
+	DRegister(in=Din, load=Dload, out=Dout);
+    ARegister(in=Ain, load=Aload, out=Aout);	
+	
+	
+	
+	//这是程序计数器PC
+	PC(in=PCin, inc=inc, load=PCload, reset=reset, out=PCout);
+	PCoutToPC(PCout=PCout, pc=pc);
+	//通过这个chip来得到指令的最高位，即AorCtype
+	GetFirstPlace(in=instruction, out=AorCtype);
+	
+
+	
+	
+	//对A，两个控制输入信号：AorCtype和instruction[5]，还要控制A的Aload
+	//Aload = AorCtype非 + AorCtype * instruction[5]
+	Not(in=AorCtype, out=NotAorCtype);
+	And(a=AorCtype, b=instruction[5], out=temp1);
+	Or(a=NotAorCtype, b=temp1, out=Aload);
+	Mux4Way16(a[15]=false, a[14]=instruction[14], a[13]=instruction[13], a[12]=instruction[12], a[11]=instruction[11],
+    a[10]=instruction[10], a[9]=instruction[9], a[8]=instruction[8], a[7]=instruction[7], a[6]=instruction[6], a[5]=instruction[5], a[4]=instruction[4], a[3]=instruction[3], a[2]=instruction[2], a[1]=instruction[1], a[0]=instruction[0], b[15]=false, b[14]=instruction[14], b[13]=instruction[13], b[12]=instruction[12], b[11]=instruction[11],
+    b[10]=instruction[10], b[9]=instruction[9], b[8]=instruction[8], b[7]=instruction[7], b[6]=instruction[6], b[5]=instruction[5], b[4]=instruction[4], b[3]=instruction[3], b[2]=instruction[2], b[1]=instruction[1], b[0]=instruction[0], 
+	c=Aluout, d=Aluout, sel[0]=instruction[5], sel[1]=AorCtype, out=Ain);  //这里c接口是啥无所谓，因为此时Aload为0，A不会发生变化。
+	
+	PCoutToPC(PCout=Aout, pc=addressM);
+	
+	
+	
+	
+	//对D，两个控制信号：AorCtype和instruction[4], 控制D的Dload
+	//Dload = AorCtype * instruction[4]
+	And(a=AorCtype, b=instruction[4], out=Dload);
+	Mux16(a=Aluout, b=Aluout, sel=Dload, out=Din);   //这里a接口是啥无所谓，因为此时Dload是0，最后不会发生变化。
+	
+	
+	
+	//对PC，控制信号：inc，PCload，reset，以及jump信号（控制是否跳转的信号），不过inc恒为1（不会不变，不用考虑）
+	//而且PCload=jump
+	//reset的优先级最高，这一点要注意
+	And(a=true, b=true, out=inc);
+	And(a=true, b=jump, out=PCload);
+	Mux16(a=PCout, b=Aout, sel=jump, out=PCin);
+	
+	
+	//对Memory,控制信号只有instruction[3],AorCtype,这两个全为1的时候才会修改Memory里的结果
+	//writeM = AorCtype * instruction[3]
+	And(a=AorCtype, b=instruction[3], out=writeM, out=writem);
+	
+    Mux16(a=Aluout, b=Aluout, sel=writem, out=outM);   //这里a接口是啥无所谓，毕竟此时writeM为0	
+	
+	//接下来就是对ALU了,对ALU的逻辑编写应该算是最难的。
+	//ALU(x=Dout, y=AorM, zx=zx, nx=nx, zy=zy, ny=ny, f=f, no=no, out=Aluout, zr=zr, ng=ng);
+	//上面的这些信号很多都是与C-指令的对应位置连接着的。前提是AorCtype为1
+	//instruction[12]决定了D是与A还是与M进行计算：
+	Mux16(a=Aout, b=inM, sel=instruction[12], out=AorM);
+	//关键控制信号的连接
+	//照理来说这些信号想要有效，AroCtype得为0，也就是执行C指令的时候
+	//不过呢，执行A-指令的时候让ALU执行一些计算也是没问题的，反正不会传递信息。
+	And(a=true, b=instruction[11], out=zx);
+	And(a=true, b=instruction[10], out=nx);
+	And(a=true, b=instruction[9], out=zy);
+	And(a=true, b=instruction[8], out=ny);
+	And(a=true, b=instruction[7], out=f);
+	And(a=true, b=instruction[6], out=no);
+	//接下来是对jump的计算
+	//pg=ng非*zr非
+	Not(in=zr, out=notzr);
+	Not(in=ng, out=notng);
+	And(a=notzr, b=notng, out=pg);
+	//jump = (instruction[2] * ng + instruction[1] * zr + instruction[0] * pg);  只有在C指令时才会跳转
+	And(a=instruction[2], b=ng, out=temp7);
+	And(a=instruction[1], b=zr, out=temp8);
+	And(a=instruction[0], b=pg, out=temp9);
+	Or(a=temp7, b=temp8, out=temp10);
+	Or(a=temp10, b=temp9, out=Pjump);
+	And(a=Pjump, b=AorCtype, out=jump);
+}

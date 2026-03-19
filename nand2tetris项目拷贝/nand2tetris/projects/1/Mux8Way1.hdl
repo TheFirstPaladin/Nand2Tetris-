@@ -1,0 +1,48 @@
+CHIP Mux8Way1 {
+    IN sel[3], a, b, c, d, e, f, g, h;
+	OUT out;
+	PARTS:
+    Not(in=sel[0], out=notsel0);
+    Not(in=sel[1], out=notsel1);
+    Not(in=sel[2], out=notsel2);
+    
+    And(a=notsel0, b=notsel1, out=a1);
+    And(a=notsel2, b=a, out=a2);
+    And(a=a1, b=a2, out=xa);
+	
+    And(a=sel[0], b=notsel1, out=b1);
+    And(a=notsel2, b=b, out=b2);
+    And(a=b1, b=b2, out=xb);
+
+    And(a=notsel0, b=sel[1], out=c1);
+    And(a=notsel2, b=c, out=c2);
+    And(a=c1, b=c2, out=xc);
+
+    And(a=sel[0], b=sel[1], out=d1);
+    And(a=notsel2, b=d, out=d2);
+    And(a=d1, b=d2, out=xd);
+  
+    And(a=notsel0, b=notsel1, out=e1);
+    And(a=sel[2], b=e, out=e2);
+    And(a=e1, b=e2, out=xe);
+  
+    And(a=sel[0], b=notsel1, out=f1);
+    And(a=sel[2], b=f, out=f2);
+    And(a=f1, b=f2, out=xf);
+
+    And(a=notsel0, b=sel[1], out=g1);
+    And(a=sel[2], b=g, out=g2);
+    And(a=g1, b=g2, out=xg);
+ 
+    And(a=sel[0], b=sel[1], out=h1);
+    And(a=sel[2], b=h, out=h2);
+    And(a=h1, b=h2, out=xh); 
+	
+	Or(a=xa, b=xb, out=xx1);
+	Or(a=xc, b=xd, out=xx2);
+	Or(a=xe, b=xf, out=xx3);
+	Or(a=xg, b=xh, out=xx4);
+	Or(a=xx1, b=xx2, out=xxx1);
+	Or(a=xx3, b=xx4, out=xxx2);
+	Or(a=xxx1, b=xxx2, out=out);
+}

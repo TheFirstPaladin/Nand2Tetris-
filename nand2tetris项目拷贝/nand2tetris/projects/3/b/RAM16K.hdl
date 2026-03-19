@@ -1,0 +1,41 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/b/RAM16K.hdl
+/**
+ * Memory of 16K 16-bit registers.
+ * If load is asserted, the value of the register selected by
+ * address is set to in; Otherwise, the value does not change.
+ * The value of the selected register is emitted by out.
+ */
+CHIP RAM16K {
+    IN in[16], load, address[14];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+	//4个RAM4k就可以组成RAM16k，为啥不出RAM64k的题呢？奇奇怪怪。
+	//低12位选中具体的RAM512，高12位选中这个RAM512里的具体的数
+	RAM4K(in=in, load=load0, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], 
+	address[9]=address[9], address[10]=address[10], address[11]=address[11], out=Ram4KN0);
+	
+	RAM4K(in=in, load=load1, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], 
+	address[9]=address[9], address[10]=address[10], address[11]=address[11], out=Ram4KN1);
+	
+	RAM4K(in=in, load=load2, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], 
+	address[9]=address[9], address[10]=address[10], address[11]=address[11], out=Ram4KN2);
+	
+	RAM4K(in=in, load=load3, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], 
+	address[9]=address[9], address[10]=address[10], address[11]=address[11], out=Ram4KN3);
+	
+	Mux4Way16(a=Ram4KN0, b=Ram4KN1, c=Ram4KN2, d=Ram4KN3, sel[0]=address[12], sel[1]=address[13], out=out);
+	DMux4Way(in=load, sel[0]=address[12], sel[1]=address[13], a=load0, b=load1, c=load2, d=load3);
+}

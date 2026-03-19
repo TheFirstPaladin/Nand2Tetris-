@@ -1,0 +1,187 @@
+/** 游戏面板：管理游戏区域、碰撞检测、行消除 */
+class GameBoard {
+    // 面板属性：列数、行数、格子大小
+    field int cols, rows, cellSize;
+    // 面板数据（二维数组模拟：rows×cols，0=空，1=有方块）
+    field int[][] board;
+    // 面板左上角坐标（居中显示）
+    field int startX, startY;
+
+    /** 构造函数：初始化面板
+        params: c=列数, r=行数, s=格子像素大小 */
+    constructor GameBoard new(int c, int r, int s) {
+        let cols = c;
+        let rows = r;
+        let cellSize = s;
+        // 初始化面板数组（rows行×cols列）
+        let board = Array.new(rows);
+        var int i;
+        let i = 0;
+        while (i < rows) {
+            let board[i] = Array.new(cols);
+            var int j;
+            let j = 0;
+            while (j < cols) {
+                let board[i][j] = 0; // 初始全空
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        // 计算面板左上角坐标（居中）
+        let startX = (512 - (cols * cellSize)) / 2;
+        let startY = (256 - (rows * cellSize)) / 4;
+        return this;
+    }
+
+    /** 碰撞检测：判断方块是否越界/重叠
+        params: shape=方块形状矩阵, x=方块左上角列, y=方块左上角行
+        return: true=碰撞, false=无碰撞 */
+    method boolean checkCollision(int[][] shape, int x, int y) {
+        var int i, j;
+        let i = 0;
+        while (i < 4) { // 方块是4×4矩阵
+            let j = 0;
+            while (j < 4) {
+                // 形状矩阵中1表示有方块
+                if (shape[i][j] = 1) {
+                    // 计算实际行列
+                    var int realRow = y + i;
+                    var int realCol = x + j;
+                    // 检测边界：行越界（下/上）、列越界（左/右）
+                    if (realRow >= rows) { return true; }
+                    if (realRow < 0) { return true; }
+                    if (realCol >= cols) { return true; }
+                    if (realCol < 0) { return true; }
+                    // 检测与已有方块重叠
+                    if (board[realRow][realCol] = 1) { return true; }
+                }
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        return false;
+    }
+
+    /** 将方块固定到面板（下落到底/碰撞时）
+        params: shape=方块形状, x=列, y=行 */
+    method void lockTetromino(int[][] shape, int x, int y) {
+        var int i, j;
+        let i = 0;
+        while (i < 4) {
+            let j = 0;
+            while (j < 4) {
+                if (shape[i][j] = 1) {
+                    var int realRow = y + i;
+                    var int realCol = x + j;
+                    // 确保在面板范围内
+                    if (realRow >= 0 & realRow < rows & realCol >= 0 & realCol < cols) {
+                        let board[realRow][realCol] = 1;
+                    }
+                }
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        // 固定后检测并消除满行
+        do clearFullLines();
+    }
+
+    /** 检测并消除满行 */
+    method void clearFullLines() {
+        var int row;
+        let row = rows - 1;
+        while (row >= 0) {
+            if (isLineFull(row)) {
+                // 清除当前行
+                do clearLine(row);
+                // 上面的行下落
+                do dropLinesAbove(row);
+                // 消除后重新检查当前行（新下落的行可能也满）
+                let row = row + 1;
+            }
+            let row = row - 1;
+        }
+    }
+
+    /** 检测某行是否满 */
+    method boolean isLineFull(int row) {
+        var int col;
+        let col = 0;
+        while (col < cols) {
+            if (board[row][col] = 0) { return false; }
+            let col = col + 1;
+        }
+        return true;
+    }
+
+    /** 清除某一行 */
+    method void clearLine(int row) {
+        var int col;
+        let col = 0;
+        while (col < cols) {
+            let board[row][col] = 0;
+            // 绘制白色格子（擦除）
+            do drawCell(row, col, false);
+            let col = col + 1;
+        }
+    }
+
+    /** 某行上方的所有行下落一行 */
+    method void dropLinesAbove(int row) {
+        var int r;
+        let r = row - 1;
+        while (r >= 0) {
+            var int col;
+            let col = 0;
+            while (col < cols) {
+                // 复制上一行到当前行
+                let board[r + 1][col] = board[r][col];
+                // 绘制格子（更新显示）
+                do drawCell(r + 1, col, board[r + 1][col] = 1);
+                // 清空上一行
+                let board[r][col] = 0;
+                let col = col + 1;
+            }
+            let r = r - 1;
+        }
+    }
+
+    /** 绘制单个格子
+        params: row=行, col=列, isBlack=是否黑色（true=方块，false=背景） */
+    method void drawCell(int row, int col, boolean isBlack) {
+        var int x1 = startX + (col * cellSize);
+        var int y1 = startY + (row * cellSize);
+        var int x2 = x1 + cellSize - 1;
+        var int y2 = y1 + cellSize - 1;
+        do Screen.setColor(isBlack);
+        do Screen.drawRectangle(x1, y1, x2, y2);
+    }
+
+    /** 绘制整个面板 */
+    method void drawBoard() {
+        var int row, col;
+        let row = 0;
+        while (row < rows) {
+            let col = 0;
+            while (col < cols) {
+                do drawCell(row, col, board[row][col] = 1);
+                let col = col + 1;
+            }
+            let row = row + 1;
+        }
+    }
+
+    /** 释放内存 */
+    method void dispose() {
+        do Memory.deAlloc(board);
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    // 辅助方法：获取面板属性
+    method int getStartX() { return startX; }
+    method int getStartY() { return startY; }
+    method int getCellSize() { return cellSize; }
+    method int getCols() { return cols; }
+    method int getRows() { return rows; }
+}

@@ -1,0 +1,13 @@
+CHIP CHOOSE {
+    IN address[13], in[16];
+	OUT out[16];
+	PARTS:
+	//可以很容易想到，除非address全是0，否则最后sel一定为1
+	Or8Way(in[0]=address[0], in[1]=address[1], in[2]=address[2], in[3]=address[3], 
+	       in[4]=address[4], in[5]=address[5], in[6]=address[6], in[7]=address[7], out=out1);
+	Or8Way(in[0]=address[8], in[1]=address[9], in[2]=address[10], in[3]=address[11], 
+	       in[4]=address[12], in[5]=false, in[6]=false, in[7]=false, out=out2);
+    Or(a=out1, b=out2, out=sel);
+	//如果sel为0，输出keyboard的值。反之如果sel为1，直接输出-1(16位全为1)
+	Mux16(a=in, b[0]=false, b[1]=false, b[2]=false, b[3]=false, b[4]=false, b[5]=false, b[6]=false, b[7]=false, b[8]=false, b[9]=false, b[10]=false, b[11]=false, b[12]=false, b[13]=false, b[14]=false, b[15]=false, sel=sel, out=out);
+}

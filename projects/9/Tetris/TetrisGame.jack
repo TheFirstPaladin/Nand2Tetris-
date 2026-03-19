@@ -1,0 +1,109 @@
+/** 俄罗斯方块主游戏逻辑 */
+class TetrisGame {
+    // 游戏属性
+    field GameBoard board;    // 游戏面板
+    field Tetromino current;  // 当前下落的方块
+    field boolean gameOver;   // 游戏结束标记
+    field int fallSpeed;      // 下落速度（ms）
+    field int cols, rows, cellSize;
+
+    /** 构造函数：初始化游戏
+        params: c=列数, r=行数, s=格子大小 */
+    constructor TetrisGame new(int c, int r, int s) {
+        let cols = c;
+        let rows = r;
+        let cellSize = s;
+        // 初始化游戏面板
+        let board = GameBoard.new(cols, rows, cellSize);
+        let gameOver = false;
+        let fallSpeed = 500; // 初始下落速度：500ms/格
+        // 生成第一个方块
+        do spawnNewTetromino();
+        return this;
+    }
+
+    /** 生成新方块 */
+    method void spawnNewTetromino() {
+        // 创建新方块
+        let current = Tetromino.new(board, cellSize, board.getStartX(), board.getStartY());
+        // 检测是否刚生成就碰撞（游戏结束）
+        if (board.checkCollision(current.getShape(), current.getX(), current.getY())) {
+            let gameOver = true;
+            // 绘制游戏结束文字（简化版：左上角显示黑色矩形表示结束）
+            do Screen.setColor(true);
+            do Screen.drawRectangle(10, 10, 100, 30);
+            return;
+        }
+        // 绘制新方块
+        do current.draw();
+    }
+
+    /** 处理按键输入 */
+    method void handleInput() {
+        var int key;
+        let key = Keyboard.keyPressed();
+        //左箭头（130）：左移
+        if (key = 130) {
+            do current.move(-1, 0, board);
+            // 等待按键释放（避免连续移动过快）
+            while (Keyboard.keyPressed() = 130) { do Sys.wait(10); }
+        }
+        // 右箭头（132）：右移
+        else if (key = 132) {
+            do current.move(1, 0, board);
+            while (Keyboard.keyPressed() = 132) { do Sys.wait(10); }
+        }
+        // 下箭头（133）：加速下落
+        else if (key = 133) {
+            do moveDown();
+        }
+        // 上箭头（131）：旋转
+        else if (key = 131) {
+            do current.rotateShape(board);
+            while (Keyboard.keyPressed() = 131) { do Sys.wait(10); }
+        }
+        // Q键（81）：退出游戏
+        else if (key = 81) {
+            let gameOver = true;
+        }
+    }
+
+    /** 方块下落一格 */
+    method void moveDown() {
+        if (~current.move(0, 1, board)) {
+            // 下落失败（碰撞），固定方块到面板
+            do board.lockTetromino(current.getShape(), current.getX(), current.getY());
+            // 绘制更新后的面板
+            do board.drawBoard();
+            // 释放当前方块内存
+            do current.dispose();
+            // 生成新方块
+            do spawnNewTetromino();
+        }
+    }
+
+    /** 游戏主循环 */
+    method void run() {
+        var int fallTimer = 0;
+        while (~gameOver) {
+            // 处理按键
+            do handleInput();
+            // 下落计时（模拟帧率）
+            let fallTimer = fallTimer + 10;
+            if (fallTimer >= fallSpeed) {
+                do moveDown();
+                let fallTimer = 0;
+            }
+            // 控制游戏速度（10ms/帧）
+            do Sys.wait(10);
+        }
+    }
+
+    /** 释放游戏资源 */
+    method void dispose() {
+        do current.dispose();
+        do board.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}

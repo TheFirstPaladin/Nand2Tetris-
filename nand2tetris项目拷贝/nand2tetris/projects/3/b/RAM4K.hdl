@@ -1,0 +1,58 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/b/RAM4K.hdl
+/**
+ * Memory of 4K 16-bit registers.
+ * If load is asserted, the value of the register selected by
+ * address is set to in; Otherwise, the value does not change.
+ * The value of the selected register is emitted by out.
+ */
+CHIP RAM4K {
+    IN in[16], load, address[12];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+	//RAM4K就是由8个RAM512组成的,几乎是一样的代码，依然是address的高低位复用
+    //这回高3位是选中RAM512，低9位选中具体的RAM512里面的一个输出
+	//先写“写操作”的代码
+	RAM512(in=in, load=load0, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N0);
+	
+	RAM512(in=in, load=load1, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N1);
+	
+	RAM512(in=in, load=load2, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N2);
+	
+	RAM512(in=in, load=load3, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N3);
+	
+	RAM512(in=in, load=load4, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N4);
+	
+	RAM512(in=in, load=load5, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N5);
+	
+	RAM512(in=in, load=load6, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N6);
+	
+	RAM512(in=in, load=load7, address[0]=address[0], address[1]=address[1], address[2]=address[2], 
+	address[3]=address[3], address[4]=address[4], address[5]=address[5], 
+	address[6]=address[6], address[7]=address[7], address[8]=address[8], out=Ram512N7);
+	//这里，address高3位和低9位复用
+	DMux8Way(in=load, sel[0]=address[9], sel[1]=address[10], sel[2]=address[11],
+             a=load0, b=load1, c=load2, d=load3, e=load4, f=load5, g=load6, h=load7);
+    //接下来是“读操作”的代码,依然是address的高3位和di3位的代码复用	
+    Mux8Way16(a=Ram512N0, b=Ram512N1, c=Ram512N2, d=Ram512N3, e=Ram512N4, f=Ram512N5, g=Ram512N6, h=Ram512N7,
+       	      sel[0]=address[9], sel[1]=address[10], sel[2]=address[11], out=out); 
+			  
+}

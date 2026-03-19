@@ -1,0 +1,7 @@
+CHIP test {
+    IN a[3];
+	OUT out;
+	PARTS:
+	And(a=a[0], b=a[1], out=x1);
+	And(a=x1, b=a[2], out=out);
+}

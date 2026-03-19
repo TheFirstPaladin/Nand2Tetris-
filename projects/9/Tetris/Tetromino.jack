@@ -1,0 +1,161 @@
+/** 俄罗斯方块：7种形状（I/O/T/L/J/S/Z） */
+class Tetromino {
+    // 方块属性
+    field int[][] shape; // 当前形状（4×4矩阵）
+    field int type;      // 形状类型（0-6对应7种）
+    field int x, y;      // 方块左上角的列/行（面板坐标）
+    field int cellSize;  // 格子大小
+    field int startX, startY; // 面板左上角坐标
+
+    // 7种基础形状（4×4矩阵，1表示有方块）
+    field int[][] I = [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]];
+    field int[][] O = [[0,0,0,0],[0,1,1,0],[0,1,1,0],[0,0,0,0]];
+    field int[][] T = [[0,0,0,0],[0,1,0,0],[1,1,1,0],[0,0,0,0]];
+    field int[][] L = [[0,0,0,0],[0,1,0,0],[0,1,0,0],[0,1,1,0]];
+    field int[][] J = [[0,0,0,0],[0,1,0,0],[0,1,0,0],[1,1,0,0]];
+    field int[][] S = [[0,0,0,0],[0,1,1,0],[1,1,0,0],[0,0,0,0]];
+    field int[][] Z = [[0,0,0,0],[1,1,0,0],[0,1,1,0],[0,0,0,0]];
+
+    /** 构造函数：随机生成一个方块
+        params: board=游戏面板, cs=格子大小, sx=面板X, sy=面板Y */
+    constructor Tetromino new(GameBoard board, int cs, int sx, int sy) {
+        let cellSize = cs;
+        let startX = sx;
+        let startY = sy;
+        // 随机生成形状类型（0-6）
+        let type = Math.random() % 7;
+        // 初始化形状
+        do setShape(type);
+        // 初始位置：面板居中，顶部
+        let x = (board.getCols() - 4) / 2;
+        let y = 0;
+        return this;
+    }
+
+    /** 设置方块形状 */
+    method void setShape(int t) {
+        if (t = 0) { let shape = I; }
+        else if (t = 1) { let shape = O; }
+        else if (t = 2) { let shape = T; }
+        else if (t = 3) { let shape = L; }
+        else if (t = 4) { let shape = J; }
+        else if (t = 5) { let shape = S; }
+        else { let shape = Z; }
+        let type = t;
+    }
+
+    /** 绘制方块 */
+    method void draw() {
+        var int i, j;
+        let i = 0;
+        while (i < 4) {
+            let j = 0;
+            while (j < 4) {
+                if (shape[i][j] = 1) {
+                    // 计算屏幕坐标
+                    var int screenX = startX + (x + j) * cellSize;
+                    var int screenY = startY + (y + i) * cellSize;
+                    var int x2 = screenX + cellSize - 1;
+                    var int y2 = screenY + cellSize - 1;
+                    do Screen.setColor(true); // 黑色方块
+                    do Screen.drawRectangle(screenX, screenY, x2, y2);
+                }
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+    }
+
+    /** 擦除方块（绘制白色） */
+    method void erase() {
+        var int i, j;
+        let i = 0;
+        while (i < 4) {
+            let j = 0;
+            while (j < 4) {
+                if (shape[i][j] = 1) {
+                    var int screenX = startX + (x + j) * cellSize;
+                    var int screenY = startY + (y + i) * cellSize;
+                    var int x2 = screenX + cellSize - 1;
+                    var int y2 = screenY + cellSize - 1;
+                    do Screen.setColor(false); // 白色背景
+                    do Screen.drawRectangle(screenX, screenY, x2, y2);
+                }
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+    }
+
+    /** 旋转方块（顺时针） */
+    method int[][] rotate() {
+        // 新建旋转后的矩阵
+        var int[][] newShape = Array.new(4);
+        var int i, j;
+        let i = 0;
+        while (i < 4) {
+            let newShape[i] = Array.new(4);
+            let j = 0;
+            while (j < 4) {
+                // 顺时针旋转公式：new[i][j] = old[3-j][i]
+                let newShape[i][j] = shape[3 - j][i];
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        return newShape;
+    }
+
+    /** 移动方块
+        params: dx=列偏移, dy=行偏移
+        return: true=移动成功, false=碰撞 */
+    method boolean move(int dx, int dy, GameBoard board) {
+        // 先擦除当前方块
+        do erase();
+        // 临时更新坐标
+        let x = x + dx;
+        let y = y + dy;
+        // 检测碰撞
+        if (board.checkCollision(shape, x, y)) {
+            // 碰撞则恢复坐标
+            let x = x - dx;
+            let y = y - dy;
+            // 重新绘制
+            do draw();
+            return false;
+        }
+        // 无碰撞则绘制新位置
+        do draw();
+        return true;
+    }
+
+    /** 旋转方块（检测碰撞） */
+    method boolean rotateShape(GameBoard board) {
+        do erase();
+        var int[][] oldShape = shape;
+        let shape = rotate();
+        // 检测旋转后是否碰撞
+        if (board.checkCollision(shape, x, y)) {
+            // 碰撞则恢复原形状
+            let shape = oldShape;
+            do draw();
+            return false;
+        }
+        do draw();
+        return true;
+    }
+
+    /** 释放内存 */
+    method void dispose() {
+        do Memory.deAlloc(shape);
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    // 辅助方法：获取/设置坐标
+    method int getX() { return x; }
+    method int getY() { return y; }
+    method int[][] getShape() { return shape; }
+    method void setX(int newX) { let x = newX; }
+    method void setY(int newY) { let y = newY; }
+}

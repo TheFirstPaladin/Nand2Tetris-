@@ -1,0 +1,53 @@
+// 程序入口函数（Sys.init是Nand2Tetris规定的程序入口）
+function Sys.init 1  // 1个局部变量，用于存储乘法结果
+
+    // 步骤1：准备传给multiply的两个参数（a=5，b=4，计算5*4=20）
+    push constant 5   // 第1个参数：a=5（对应multiply的argument 0）
+    push constant 4   // 第2个参数：b=4（对应multiply的argument 1）
+
+    // 步骤2：调用multiply函数，传递2个参数
+    call multiply 2
+
+    // 步骤3：将multiply的返回值（20）存入Sys.init的局部变量0
+    pop local 0
+
+    // 步骤4：程序结束（无返回，仅演示）
+    return
+
+
+// 乘法函数：接收2个参数（a=argument 0，b=argument 1），返回a*b
+function multiply 2  // 2个局部变量：local0=result（结果），local1=temp_a（临时存a）
+
+    // 子步骤1：初始化局部变量
+    push constant 0
+    pop local 0       // local0 (result) = 0 （乘法结果初始化为0）
+    push argument 0
+    pop local 1       // local1 (temp_a) = a （临时存a，避免修改参数）
+
+    // 子步骤2：定义循环标签（LOOP_START）
+    label LOOP_START
+
+    // 子步骤3：判断temp_a是否>0（如果temp_a=0，跳转到循环结束）
+    push local 1
+    if-goto LOOP_BODY // 栈顶值>0 → 跳转到循环体
+    goto LOOP_END     // 否则 → 跳转到循环结束
+
+    // 子步骤4：循环体（result += b，temp_a -=1）
+    label LOOP_BODY
+    // result = result + b
+    push local 0
+    push argument 1
+    add
+    pop local 0       // local0 = local0 + argument1 (result += b)
+    // temp_a = temp_a - 1
+    push local 1
+    push constant 1
+    sub
+    pop local 1       // local1 = local1 - 1 (a -=1)
+    // 跳回循环开始，继续判断
+    goto LOOP_START
+
+    // 子步骤5：循环结束，返回result
+    label LOOP_END
+    push local 0      // 将结果压栈（return会把栈顶值作为返回值）
+    return

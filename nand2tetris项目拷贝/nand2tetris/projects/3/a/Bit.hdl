@@ -1,0 +1,21 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/a/Bit.hdl
+/**
+ * 1-bit register:
+ * If load is asserted, the register's value is set to in;
+ * Otherwise, the register maintains its current value:
+ * if (load(t)) out(t+1) = in(t), else out(t+1) = out(t)
+ */
+CHIP Bit {
+    IN in, load;
+    OUT out;
+
+    PARTS:
+    // 关键：Mux的引脚名必须是a、b、sel、out（固定写法）
+     Mux(a=out1, b=in, sel=load, out=muxOut);  // Mux输出给DFF的输入
+    
+    // 关键：DFF的引脚名必须是d（输入）、q（输出）（固定写法）
+    DFF(in=muxOut, out=out1, out=out);  // DFF存储值，输出到out并反馈回Mux
+}

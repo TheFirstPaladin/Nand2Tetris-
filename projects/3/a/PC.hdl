@@ -1,0 +1,39 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/a/PC.hdl
+/**
+ * A 16-bit counter.
+ * if      reset(t): out(t+1) = 0
+ * else if load(t):  out(t+1) = in(t)
+ * else if inc(t):   out(t+1) = out(t) + 1
+ * else              out(t+1) = out(t)
+ */
+CHIP PC {
+    IN in[16],inc, load, reset;
+    OUT out[16];
+    
+    PARTS:
+    //// Replace this comment with your code.
+	//下面是基本思路
+	//x1=inc非out1 + inc*(out1+1),
+	//x2=load非x1+load*in
+	//x3=reset非*x2
+	//Dff(x3, out=out1, out=out);
+    //可以简单代入一下，这个应该是对的。是基本的使用数学进行思考。
+	Not(in=reset, out=nreset);
+	Not(in=load, out=nload);
+	Not(in=inc, out=ninc);
+	
+	And16To1(a=out1, p=ninc, out=x11);
+	Inc16(in=out1, out=x12t);
+	And16To1(a=x12t, p=inc, out=x12);
+	Or16(a=x11, b=x12, out=x1);
+	
+	And16To1(a=x1, p=nload, out=x21);
+	And16To1(a=in, p=load, out=x22);
+	Or16(a=x21, b=x22, out=x2);
+	
+	And16To1(a=x2, p=nreset, out=x3);
+	Register(in=x3, load=true, out=out1, out=out);
+}

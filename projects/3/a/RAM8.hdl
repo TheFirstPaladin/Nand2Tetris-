@@ -1,0 +1,33 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/3/a/RAM8.hdl
+/**
+ * Memory of eight 16-bit registers.
+ * If load is asserted, the value of the register selected by
+ * address is set to in; Otherwise, the value does not change.
+ * The value of the selected register is emitted by out.
+ */
+CHIP RAM8 {
+    IN in[16], load, address[3];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+    //“读操作”的实现，使用Mux8Way16
+	//Ri代表第i个寄存器的输出
+    Mux8Way16(a=R0, b=R1, c=R2, d=R3, e=R4, f=R5, g=R6, h=R7, sel=address, out=out);
+    //接下来是“写操作”的实现，这里对每一个寄存器都设置一个独特的loadi，来控制其读和写
+	//这里的思路是，使用一个独特的选中线，比如这里的loadi，选中一个独特的寄存器本身。然后使用多路选择器来选中这些寄存器本身就好了。
+	//别的内容保持不变，比如下面代码，输入都是in，一视同仁。
+	Register(in=in, load=load0, out=R0);
+	Register(in=in, load=load1, out=R1);
+	Register(in=in, load=load2, out=R2);
+	Register(in=in, load=load3, out=R3);
+	Register(in=in, load=load4, out=R4);
+	Register(in=in, load=load5, out=R5);
+	Register(in=in, load=load6, out=R6);
+	Register(in=in, load=load7, out=R7);
+	//来一个逆多路选择器，如果load为0，大家伙都为0，如果load为1，那么只有被address选中的那个才会为1
+	DMux8Way(in=load, sel=address, a=load0, b=load1, c=load2, d=load3, e=load4, f=load5, g=load6, h=load7);	
+}
